@@ -21,7 +21,6 @@ export default function ReportThreat() {
   const [errorMessage, setErrorMessage] = useState("");
   const [reportNumber, setReportNumber] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [attachmentWarning, setAttachmentWarning] = useState("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +31,6 @@ export default function ReportThreat() {
 
     setIsSubmitting(true);
     setErrorMessage("");
-    setAttachmentWarning("");
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -181,12 +179,6 @@ export default function ReportThreat() {
             failedFiles.push(file.name);
           }
         }
-      }
-
-      if (failedFiles.length > 0) {
-        setAttachmentWarning(
-          `Your report was submitted successfully, but ${failedFiles.length} attachment(s) could not be fully uploaded: ${failedFiles.join(", ")}. Please keep your report number and contact NovaGaia to provide the missing evidence.`
-        );
       }
 
       setSubmitted(true);

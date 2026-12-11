@@ -544,55 +544,6 @@ const promoterRiskIndicatorCriteria: Record<
   ],
 };
 
-type PromoterChecklistItem = {
-  id: string;
-  label: string;
-};
-
-const promoterVerificationChecklist: Record<
-  string,
-  PromoterChecklistItem[]
-> = {
-  "Identity & Representation Integrity": [
-    { id: "identity_verified", label: "Identity independently verified" },
-    { id: "official_accounts_verified", label: "Official accounts or communication channels independently verified" },
-    { id: "project_affiliation_verified", label: "Claimed project, business, client, or campaign affiliations independently verified" },
-    { id: "representation_claims_checked", label: "Material claims about role, authority, credentials, or representation checked" },
-    { id: "independent_sources_checked", label: "Relevant claims cross-checked against independent sources" },
-  ],
-  "Professional Conduct & Track Record": [
-    { id: "previous_promotions_reviewed", label: "Relevant prior promotions, campaigns, or professional engagements reviewed" },
-    { id: "past_concerns_checked", label: "Relevant, documented concerns involving previous engagements checked" },
-    { id: "commitment_history_reviewed", label: "Available evidence of previous commitments and outcomes reviewed" },
-  ],
-  "Truthfulness & Credibility": [
-    { id: "material_claims_checked", label: "Material factual claims checked against supporting evidence" },
-    { id: "guaranteed_outcomes_checked", label: "Claims of guaranteed outcomes or risk-free results reviewed where relevant" },
-    { id: "corrections_and_edits_reviewed", label: "Relevant corrections, edited statements, and deleted claims documented where available" },
-  ],
-  "Transparency & Conflicts of Interest": [
-    { id: "paid_promotion_checked", label: "Relevant sponsorship, paid-promotion, or client relationship disclosures checked" },
-    { id: "interests_disclosed", label: "Relevant ownership interests or other material interests disclosed or investigated" },
-    { id: "conflicts_checked", label: "Potential conflicts of interest documented" },
-  ],
-  "Financial Integrity & Incentive Conduct": [
-    { id: "payment_terms_reviewed", label: "Relevant payment terms, commissions, referral rewards, or incentives reviewed" },
-    { id: "compensation_evidence_checked", label: "Available evidence of compensation or promised benefits checked" },
-    { id: "financial_disclosures_reviewed", label: "Relevant financial disclosures compared with available evidence" },
-  ],
-  "Community Conduct & Audience Treatment": [
-    { id: "identity_misrepresentation_checked", label: "Evidence of impersonation or material misrepresentation checked" },
-    { id: "question_suppression_checked", label: "Documented attempts to suppress legitimate questions reviewed" },
-    { id: "harassment_evidence_checked", label: "Relevant, documented harassment, intimidation, or audience mistreatment reviewed" },
-  ],
-  "Accountability, Corrections & Cooperation": [
-    { id: "corrections_followup_reviewed", label: "Relevant corrections, follow-up actions, and unresolved issues reviewed" },
-    { id: "cooperation_evidence_reviewed", label: "Documented responses to reasonable requests for clarification reviewed" },
-    { id: "promotion_agreement_reviewed", label: "Available agreement terms and evidence of performance reviewed for any type of promotion, service, business, client, or campaign engagement" },
-    { id: "promotion_agreement_failure_checked", label: "Any alleged failure to honor an agreed commitment checked against the agreement, evidence, justification, and resolution" },
-  ],
-};
-
 const promoterEvidenceCategory: PromoterRiskCategory = {
   name: "Evidence Strength",
   description:
@@ -789,7 +740,7 @@ export default function BlacklistPage() {
 
 const [caseCreationMessage, setCaseCreationMessage] =
   useState("");
-    
+
   const [selectedCaseId, setSelectedCaseId] = useState("");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -877,8 +828,7 @@ const [promoterAssessmentMessage, setPromoterAssessmentMessage] =
 
   const [loadingTriage, setLoadingTriage] = useState(false);
   const [savingTriage, setSavingTriage] = useState(false);
-  const [triageMessage, setTriageMessage] = useState("");
-   
+
   const [investigationAssessment,
     setInvestigationAssessment] =
     useState<{
@@ -898,12 +848,8 @@ const [promoterAssessmentMessage, setPromoterAssessmentMessage] =
   const [loadingInvestigation,
     setLoadingInvestigation] = useState(false);
 
-  const [investigationMessage,
-    setInvestigationMessage] = useState("");
-
   const [savingAssessment, setSavingAssessment] = useState(false);
   const [assessmentMessage, setAssessmentMessage] = useState("");
-  const [loadingAssessment, setLoadingAssessment] = useState(false);
 
   const [responseAssessment, setResponseAssessment] =
     useState<{
@@ -935,15 +881,40 @@ const [promoterAssessmentMessage, setPromoterAssessmentMessage] =
     } | null>(null);
 
   const [savingUpdate, setSavingUpdate] = useState(false);
-  const [loadingUpdate, setLoadingUpdate] = useState(false);
 
-  const [updateMessage, setUpdateMessage] = useState("");
-  
   const [caseOverviewPreview, setCaseOverviewPreview] = useState<string | null>(null);
 
   const selectedCase = cases.find(
     (item) => item.id === selectedCaseId
   );
+
+  // Reset case-specific review state before rendering a newly selected case.
+  // Tracking the saved checklist separately preserves unsaved edits when unrelated cases update.
+  const [reviewCaseId, setReviewCaseId] = useState(selectedCaseId);
+  const [savedPublicationChecklist, setSavedPublicationChecklist] = useState(selectedCase?.publicationChecklist);
+  if (reviewCaseId !== selectedCaseId || savedPublicationChecklist !== selectedCase?.publicationChecklist) {
+    if (reviewCaseId !== selectedCaseId) {
+      setReviewCaseId(selectedCaseId);
+      setReviewConfirmed(false);
+      setTriageAssessment(null);
+
+      setInvestigationAssessment(null);
+
+      setResponseAssessment(null);
+      setResponseMessage("");
+      setUpdateAssessment(null);
+
+      setClearanceAssessment(null);
+      setClearanceMessage("");
+    }
+    setSavedPublicationChecklist(selectedCase?.publicationChecklist);
+    setPublishChecklist(selectedCase?.publicationChecklist ?? {
+      caseReview: false, evidenceReviewed: false, riskAssessmentReviewed: false, publicDisclosureReady: false,
+    });
+    setReviewChecklist(selectedCase?.publicationChecklist?.reviewChecklist ?? {
+      investigationFindingsReviewed: false, riskAssessmentReviewed: false, evidenceReviewed: false, readyForPublication: false,
+    });
+  }
 
 // Builds the same complete Case Overview for preview and PDF export.
 const buildCaseOverviewText = async (): Promise<string> => {
@@ -998,7 +969,7 @@ const buildCaseOverviewText = async (): Promise<string> => {
     );
   }
 
-  const assessment = payload.assessment as Record<string, any> | null;
+  const assessment = payload.assessment as Record<string, unknown> | null;
 
   const displayScore = (value: unknown, maximum: number): string =>
     typeof value === "number" ? `${value}/${maximum}` : `Not recorded (max ${maximum})`;
@@ -1066,19 +1037,6 @@ const buildCaseOverviewText = async (): Promise<string> => {
       }
     }
 
-    const isVerificationItemChecked = (
-      category: string,
-      itemId: string
-    ): boolean => {
-      const savedItems =
-        savedChecklistObject[category] ??
-        (category === "Identity & Representation Integrity"
-          ? savedChecklistObject["Identity & Affiliation"]
-          : undefined);
-
-      return Array.isArray(savedItems) && savedItems.includes(itemId);
-    };
-
 const isRiskIndicatorChecked = (
       category: string,
       itemId: string
@@ -1110,7 +1068,7 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
     lines.push(
       "",
       "PROMOTER ASSESSMENT NOTES",
-      assessment.assessment_notes?.trim() || "No assessment notes recorded."
+      typeof assessment.assessment_notes === "string" && assessment.assessment_notes.trim() || "No assessment notes recorded."
     );
   } else {
     const projectCategories = [
@@ -1141,7 +1099,7 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
     lines.push(
       "",
       "PROJECT / TOKEN ASSESSMENT NOTES",
-      assessment.assessment_notes?.trim() || "No assessment notes recorded.",
+      typeof assessment.assessment_notes === "string" && assessment.assessment_notes.trim() || "No assessment notes recorded.",
       "",
       "Indicator checkbox limitation: The current Project / Token Risk API does not persist individual indicator selections. No saved checkbox states are available to report."
     );
@@ -1236,7 +1194,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
   return lines.join("\n");
 };
-
 
     console.log(
   "SELECTED CASE DEBUG:",
@@ -1404,9 +1361,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
       return;
     }
 
-    setLoadingUpdate(true);
-    setUpdateMessage("");
-
     try {
       const response = await fetch(
         `/api/blacklist/update?case_id=${encodeURIComponent(caseId)}`
@@ -1426,9 +1380,7 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
           update_details: "",
           investigator_notes: "",
         });
-        setUpdateMessage(
-          "No saved Update record for this case."
-        );
+
         return;
       }
 
@@ -1447,7 +1399,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
             : "",
       });
 
-      setUpdateMessage("Saved Update record loaded.");
     } catch (error) {
       console.error(
         "Blacklist update load error:",
@@ -1460,30 +1411,20 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
         investigator_notes: "",
       });
 
-      setUpdateMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to load Update record."
-      );
-    } finally {
-      setLoadingUpdate(false);
     }
   };
     const saveUpdateAssessment = async () => {
     if (!selectedCaseId) {
-      setUpdateMessage("No case is selected.");
+
       return;
     }
 
     if (!updateAssessment?.update_type.trim()) {
-      setUpdateMessage(
-        "Please select an Update Type before saving."
-      );
+
       return;
     }
 
     setSavingUpdate(true);
-    setUpdateMessage("");
 
     try {
       const response = await fetch(
@@ -1530,20 +1471,12 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
             : updateAssessment.investigator_notes,
       });
 
-      setUpdateMessage(
-        "Update record saved successfully."
-      );
     } catch (error) {
       console.error(
         "Update record save error:",
         error
       );
 
-      setUpdateMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to save Update record."
-      );
     } finally {
       setSavingUpdate(false);
     }
@@ -1696,70 +1629,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
     }
   };
 
-    const clearCase = async () => {
-      if (!selectedCaseId) {
-        setClearanceMessage("No case is selected.");
-        return;
-      }
-
-      if (!clearanceAssessment?.clearance_decision) {
-        setClearanceMessage(
-          "Please save a Clearance decision before clearing this case."
-        );
-        return;
-      }
-
-      try {
-        setClearanceMessage("Clearing case...");
-
-        const response = await fetch("/api/cases", {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            case_id: selectedCaseId,
-            status: "cleared",
-          }),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.error || "Unable to clear the case."
-          );
-        }
-
-        setCases((currentCases) =>
-          currentCases.map((item) =>
-            item.id === selectedCaseId
-              ? {
-                  ...item,
-                  status: "cleared",
-                  stage: "clear",
-                }
-              : item
-          )
-        );
-
-        setClearanceMessage(
-          "Case cleared successfully."
-        );
-      } catch (error) {
-        console.error(
-          "Blacklist case clearance error:",
-          error
-        );
-
-        setClearanceMessage(
-          error instanceof Error
-            ? error.message
-            : "Unable to clear the case."
-        );
-      }
-    };
-
     const loadTriageAssessment = async (caseId: string) => {
     if (!caseId) {
       setTriageAssessment(null);
@@ -1767,7 +1636,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
     }
 
     setLoadingTriage(true);
-    setTriageMessage("");
 
     try {
       const response = await fetch(
@@ -1784,9 +1652,7 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
       if (!data.triage) {
         setTriageAssessment(null);
-        setTriageMessage(
-          "No saved Triage assessment for this case."
-        );
+
         return;
       }
 
@@ -1836,9 +1702,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
             : "",
       });
 
-      setTriageMessage(
-        "Saved Triage assessment loaded."
-      );
     } catch (error) {
       console.error(
         "Triage assessment load error:",
@@ -1847,11 +1710,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
       setTriageAssessment(null);
 
-      setTriageMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to load Triage assessment."
-      );
     } finally {
       setLoadingTriage(false);
     }
@@ -1864,7 +1722,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
     }
 
     setLoadingInvestigation(true);
-    setInvestigationMessage("");
 
     try {
       const response = await fetch(
@@ -1881,9 +1738,7 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
       if (!data.investigation) {
         setInvestigationAssessment(null);
-        setInvestigationMessage(
-          "No saved Investigation assessment for this case."
-        );
+
         return;
       }
 
@@ -1926,9 +1781,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
             : "",
       });
 
-      setInvestigationMessage(
-        "Saved Investigation assessment loaded."
-      );
     } catch (error) {
       console.error(
         "Investigation assessment load error:",
@@ -1937,11 +1789,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
       setInvestigationAssessment(null);
 
-      setInvestigationMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to load Investigation assessment."
-      );
     } finally {
       setLoadingInvestigation(false);
     }
@@ -1949,19 +1796,16 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
     const saveInvestigationAssessment = async () => {
       if (!selectedCaseId) {
-        setInvestigationMessage("No case selected.");
+
         return;
       }
 
       if (!investigationAssessment) {
-        setInvestigationMessage(
-          "No Investigation assessment data to save."
-        );
+
         return;
       }
 
       setLoadingInvestigation(true);
-      setInvestigationMessage("");
 
       try {
         const response = await fetch(
@@ -2019,20 +1863,12 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
           );
         }
 
-        setInvestigationMessage(
-          "Investigation assessment saved successfully."
-        );
       } catch (error) {
         console.error(
           "Investigation assessment save error:",
           error
         );
 
-        setInvestigationMessage(
-          error instanceof Error
-            ? error.message
-            : "Unable to save Investigation assessment."
-        );
       } finally {
         setLoadingInvestigation(false);
       }
@@ -2040,17 +1876,16 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
 
     const saveTriageAssessment = async () => {
     if (!selectedCaseId) {
-      setTriageMessage("No case selected.");
+
       return;
     }
 
     if (!triageAssessment) {
-      setTriageMessage("No Triage assessment data to save.");
+
       return;
     }
 
     setSavingTriage(true);
-    setTriageMessage("");
 
     try {
       const response = await fetch(
@@ -2111,10 +1946,6 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
         );
       }
 
-      setTriageMessage(
-        "Triage assessment saved successfully."
-      );
-
       console.log(
         "Triage assessment saved:",
         data.triage
@@ -2125,114 +1956,10 @@ lines.push("", "EVIDENCE-BASED PROMOTER RISK INDICATORS");
         error
       );
 
-      setTriageMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to save Triage assessment."
-      );
     } finally {
       setSavingTriage(false);
     }
   };
-
-  useEffect(() => {
-
-  if (!selectedCaseId) {
-    setTriageAssessment(null);
-    setTriageMessage("");
-    return;
-  }
-
-  loadTriageAssessment(selectedCaseId);
-}, [selectedCaseId]);
-
-useEffect(() => {
-  if (!selectedCaseId) {
-    setInvestigationAssessment(null);
-    setInvestigationMessage("");
-    return;
-  }
-
-  loadInvestigationAssessment(selectedCaseId);
-}, [selectedCaseId]);
-
-  useEffect(() => {
-    if (!selectedCaseId) {
-      setResponseAssessment(null);
-      setResponseMessage("");
-      return;
-    }
-
-    loadResponseAssessment(selectedCaseId);
-  }, [selectedCaseId]);
-
-
-  useEffect(() => {
-    if (!selectedCaseId) {
-      setUpdateAssessment(null);
-      setUpdateMessage("");
-      return;
-    }
-
-    loadUpdateAssessment(selectedCaseId);
-  }, [selectedCaseId]);
-
-    useEffect(() => {
-    if (!selectedCaseId) {
-      setClearanceAssessment(null);
-      setClearanceMessage("");
-      return;
-    }
-
-    loadClearanceAssessment(selectedCaseId);
-  }, [selectedCaseId]);
-
-  useEffect(() => {
-  loadThreatReports();
-  loadBlacklistCases();
-}, []);
-
-  useEffect(() => {
-  if (!selectedCaseId) return;
-
-  setReviewConfirmed(false);
-
-  loadRiskAssessment(selectedCaseId);
-}, [selectedCaseId]);
-
-useEffect(() => {
-  if (!selectedCaseId) return;
-
-  setReviewConfirmed(false);
-
-  loadPromoterAssessment(selectedCaseId);
-}, [selectedCaseId]);
-
-useEffect(() => {
-  if (!selectedCaseId) return;
-
-  const currentCase = cases.find(
-    (item) => item.id === selectedCaseId
-  );
-
-  setPublishChecklist(
-    currentCase?.publicationChecklist ?? {
-      caseReview: false,
-      evidenceReviewed: false,
-      riskAssessmentReviewed: false,
-      publicDisclosureReady: false,
-    }
-  );
-
-  setReviewChecklist(
-    currentCase?.publicationChecklist?.reviewChecklist ?? {
-      investigationFindingsReviewed: false,
-      riskAssessmentReviewed: false,
-      evidenceReviewed: false,
-      readyForPublication: false,
-    }
-  );
-}, [selectedCaseId, cases]);
 
 async function loadBlacklistCases() {
   try {
@@ -2772,7 +2499,7 @@ const evidenceConfidenceLevel =
 
   const riskLevel = getRiskLevel(totalRiskScore);
 async function loadRiskAssessment(caseId: string) {
-  setLoadingAssessment(true);
+
   setAssessmentMessage("");
 
   try {
@@ -2855,8 +2582,6 @@ async function loadRiskAssessment(caseId: string) {
         ? error.message
         : "Unable to load risk assessment."
     );
-  } finally {
-    setLoadingAssessment(false);
   }
 }
 async function saveRiskAssessment() {
@@ -3311,29 +3036,6 @@ function togglePromoterRiskIndicator(
   setPromoterAssessmentMessage("");
 }
 
-  function togglePromoterChecklistItem(
-    category: string,
-    itemId: string,
-    checked: boolean
-  ) {
-    setPromoterChecklistSelections((current) => {
-      const existing = current[category] ?? [];
-
-      const updated = checked
-        ? existing.includes(itemId)
-          ? existing
-          : [...existing, itemId]
-        : existing.filter((id) => id !== itemId);
-
-      return {
-        ...current,
-        [category]: updated,
-      };
-    });
-
-    setPromoterAssessmentMessage("");
-  }
-
   function resetAssessment() {
     setScores({});
     setAssessmentNotes("");
@@ -3347,6 +3049,30 @@ function resetPromoterAssessment() {
   setPromoterAssessmentNotes("");
   setPromoterAssessmentMessage("");
 }
+
+  useEffect(() => {
+    // Cancel a queued batch if the editor unmounts before requests begin.
+    const timer = setTimeout(() => {
+      loadThreatReports();
+      loadBlacklistCases();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedCaseId) return;
+    // Coalesce rapid case selection before starting the external request batch.
+    const timer = setTimeout(() => {
+      loadTriageAssessment(selectedCaseId);
+      loadInvestigationAssessment(selectedCaseId);
+      loadResponseAssessment(selectedCaseId);
+      loadUpdateAssessment(selectedCaseId);
+      loadClearanceAssessment(selectedCaseId);
+      loadRiskAssessment(selectedCaseId);
+      loadPromoterAssessment(selectedCaseId);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [selectedCaseId]);
 
   return (
   <main className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-8">
@@ -4553,7 +4279,7 @@ function resetPromoterAssessment() {
                         <option value="medium">Medium</option>
                         <option value="high">High</option>
                       </select>
-                    
+
                     </div>
                   </div>
 
@@ -5788,7 +5514,7 @@ function resetPromoterAssessment() {
                     </p>
 
                     <h3 className="mt-2 text-xl font-bold text-white">
-                      Document the Subject's Response
+                      Document the Subject&apos;s Response
                     </h3>
 
                     <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -6631,7 +6357,6 @@ function resetPromoterAssessment() {
                                     </p>
                                   </div>
 
-
                                   <div className="flex min-w-[220px] items-center justify-end gap-3">
                                     <div className="flex items-center gap-2">
                                       <div
@@ -6658,7 +6383,7 @@ function resetPromoterAssessment() {
 
                                         <p className="mb-3 text-xs leading-5 text-slate-500">
                                           Select an indicator only when supported by documented evidence.
-                                          Selected indicators automatically contribute to this category's risk score.
+                                          Selected indicators automatically contribute to this category&apos;s risk score.
                                         </p>
 
                                         <div className="grid gap-3 sm:grid-cols-2">

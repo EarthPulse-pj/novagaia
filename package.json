@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node scripts/test-scanner.mjs",
+    "test:scanner:live": "node scripts/live-scanner.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

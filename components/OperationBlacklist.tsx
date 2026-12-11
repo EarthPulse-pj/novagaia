@@ -101,14 +101,14 @@ export default function OperationBlacklist() {
           </div>
 
           <h2 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
-            We don't blacklist people or token.
+            We don&apos;t blacklist people or tokens.
             <span className="block bg-gradient-to-r from-emerald-300 via-cyan-300 to-blue-400 bg-clip-text text-transparent">
               We document evidence.
             </span>
           </h2>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white/60 md:text-lg">
-            Operation Blacklist is NovaGaia's public threat-intelligence
+            Operation Blacklist is NovaGaia&apos;s public threat-intelligence
             framework for identifying, investigating, documenting, and educating
             the community about potential crypto threats.
           </p>
@@ -116,6 +116,14 @@ export default function OperationBlacklist() {
           <p className="mt-4 text-sm font-medium text-emerald-300/80">
             NovaGaia Threat Intelligence Database
           </p>
+        </div>
+
+        <div className="mx-auto mb-8 max-w-4xl rounded-3xl border border-emerald-300/30 bg-emerald-300/5 p-6 md:p-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">New · Operation Blacklist V2.0</p>
+          <h3 className="mt-3 text-2xl font-bold text-white">Investigate a Solana token</h3>
+          <p className="mt-3 leading-7 text-white/70">Check public contract controls, market activity and available security evidence. See separate risk, market potential, coverage and confidence measurements, with unresolved checks clearly marked.</p>
+          <a href="/scanner" className="mt-5 inline-block rounded-xl bg-emerald-300 px-6 py-3 font-semibold text-black hover:bg-emerald-200">Open free Token Intelligence Scanner →</a>
+          <p className="mt-3 text-xs text-white/50">No registration or wallet connection. Same standards for every token, including our own.</p>
         </div>
 
         {/* Intro card */}

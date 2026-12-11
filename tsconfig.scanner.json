@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "noEmit": false,
+    "incremental": false,
+    "rootDir": ".",
+    "outDir": ".scanner-tests",
+    "plugins": []
+  },
+  "include": ["lib/token-intelligence/**/*.ts"],
+  "exclude": ["node_modules", ".next", ".scanner-tests"]
+}
