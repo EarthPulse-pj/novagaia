@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { NVGAI_TOKEN_ADDRESS } from "@/config/token";
 
 export default function Tokenomics() {
-  const [novaPX1Copied, setNovaPX1Copied] = useState(false);
+  const [nvgaiCopied, setNvgaiCopied] = useState(false);
   
   const allocations = [
     {
@@ -173,16 +174,16 @@ export default function Tokenomics() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      "5PEyzvHSLGJgHFm8kheKfZRiMpwV2mbkAts8X73ipump"
+                      NVGAI_TOKEN_ADDRESS
                     );
 
-                    setNovaPX1Copied(true);
+                    setNvgaiCopied(true);
 
                     setTimeout(() => {
-                      setNovaPX1Copied(false);
+                      setNvgaiCopied(false);
                     }, 2000);
                   } catch (error) {
-                    console.error("Failed to copy NovaPX1 contract address:", error);
+                    console.error("Failed to copy NVGAI contract address:", error);
                   }
                 }}
                 className="
@@ -199,7 +200,7 @@ export default function Tokenomics() {
                   hover:bg-cyan-500/20
                 "
               >
-                {novaPX1Copied ? "Copied" : "Copy Address"}
+                {nvgaiCopied ? "Copied" : "Copy Address"}
               </button>
 
               <a

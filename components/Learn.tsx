@@ -258,7 +258,7 @@ export default function Learn() {
               </h3>
 
               <p className="mt-5 max-w-2xl leading-7 text-gray-400">
-                The goal isn't to predict every move in crypto. It's to
+                The goal isn&apos;t to predict every move in crypto. It&apos;s to
                 develop the knowledge and habits needed to recognize risk,
                 evaluate information, and make decisions with greater
                 awareness.

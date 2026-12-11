@@ -13,6 +13,7 @@ const links = [
   { name: "Tokenomics", href: "#tokenomics" },
   { name: "🛡️ Operation Blacklist", href: "#operation-blacklist" },
   { name: "Case Overview", href: "/case-overview" },
+  { name: "Token Scanner", href: "/scanner" },
   { name: "Q&A", href: "#qa" },
 ];
 

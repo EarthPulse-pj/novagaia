@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { isAdmin } from "@/lib/admin-auth";
 
 export async function POST(request: Request) {
   try {
@@ -26,7 +27,6 @@ export async function POST(request: Request) {
       // Evidence Confidence — 15 points
       evidence_strength,
       evidence_confidence_score,
-      evidence_confidence_level,
 
       assessment_notes,
       verification_checklist,
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const { data: userData, error: userError } =
       await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError || !userData.user || !(await isAdmin())) {
       return NextResponse.json(
         {
           success: false,
@@ -230,7 +230,7 @@ export async function GET(request: Request) {
     const { data: userData, error: userError } =
       await supabase.auth.getUser();
 
-    if (userError || !userData.user) {
+    if (userError || !userData.user || !(await isAdmin())) {
       return NextResponse.json(
         {
           success: false,
